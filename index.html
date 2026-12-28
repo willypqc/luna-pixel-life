@@ -253,11 +253,11 @@ function plan(from,to){
 function layout(){
  W=innerWidth;H=fy(1)
  const tall=W<H
- size=Math.min(W*.315,H*.30)
+ size=Math.min(W*.455,H*(innerHeight<500?.39:.43))
  document.documentElement.style.setProperty('--size',size+'px')
  const rx=size/W,ry=size/H
- const desk=tall?.29:.335,bed=tall?.805:.765,food=tall?.18:.18
- const back=.617,side=.685,front=.861
+ const desk=tall?.245:.34,bed=Math.min(.775,1-.54*rx),food=Math.max(.166,.43*rx)
+ const back=.592,side=.667,front=.855
  const anchors={0:[desk,back],6:[bed,side],2:[food,front]}
  barriers=[]
  for(let {i,el} of places){
@@ -273,7 +273,7 @@ function layout(){
  points[0]=[desk,back+ry*.10]
  points[6]=[bed,side+ry*.10]
  points[2]=points[3]=[food,front-ry*.35]
- points[4]=[.49,.77];points[5]=[.575,.795];points[7]=[.64,.83]
+ points[4]=[.52,.77];points[5]=[.575,.795];points[7]=[.64,.825]
  ;[x,y]=nearest([x,y])
  if(moving){
  route=plan([x,y],a===1?goal:points[a])
