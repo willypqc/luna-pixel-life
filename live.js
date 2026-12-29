@@ -29,10 +29,10 @@ function message(name, text) {
   )
     log.firstChild.remove();
   if (name === "Luna") {
-    talk(text);
+    const duration = talk(text);
     speaking(true);
     clearTimeout(quietTimer);
-    quietTimer = setTimeout(() => speaking(false), 850 + text.length * 64);
+    quietTimer = setTimeout(() => speaking(false), duration);
   }
 }
 const descriptions = {

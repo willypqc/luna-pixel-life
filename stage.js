@@ -10,14 +10,77 @@ const sprite = new Image();
 sprite.src = "host.png";
 host.width = host.height = 1254;
 let reading = 0,
-  talking = 0,
+  speechStart = 0,
   nextBlink = 2700,
   lean = 0;
+// Approximate Indonesian syllables until a voice track supplies real timings.
+let cues = [];
 export function read() {
+  cues = [];
   reading = performance.now() + 950;
 }
 export function talk(text) {
-  talking = performance.now() + Math.min(5600, 850 + text.length * 64);
+  cues = [];
+  speechStart = performance.now();
+  let time = 80;
+  const vowels = { a: 1, e: 0.62, i: 0.38, o: 0.78, u: 0.5 };
+  for (const ch of text.toLowerCase()) {
+    if (vowels[ch]) {
+      cues.push({
+        start: time,
+        strength: vowels[ch],
+        round: ch === "o" || ch === "u",
+      });
+      time += 146;
+    } else if (/[.,!?~]/.test(ch)) time += 185;
+    else if (ch === " ") time += 65;
+    else if (/[a-z]/.test(ch)) time += /[bmp]/.test(ch) ? 65 : 28;
+  }
+  return time + 55;
+}
+
+function mouth(t) {
+  let amount = 0,
+    round = 0;
+  if (!still.matches) {
+    for (const cue of cues) {
+      const phase = (t - speechStart - cue.start) / 200;
+      if (phase < 0 || phase > 1) continue;
+      const pulse = Math.sin(Math.PI * phase) ** 2;
+      amount = Math.max(amount, pulse * cue.strength);
+      if (cue.round) round = pulse;
+    }
+  }
+  ctx.translate(661, 555);
+  ctx.rotate(-0.25);
+  // Feather the skin around the original open smile.
+  ctx.scale(1, 0.84);
+  const skin = ctx.createRadialGradient(0, 0, 53, 0, 0, 64);
+  skin.addColorStop(0, "#ffdad3");
+  skin.addColorStop(1, "#ffdad300");
+  ctx.fillStyle = skin;
+  ctx.fillRect(-64, -64, 128, 128);
+  ctx.scale(1, 1 / 0.84);
+  const w = 32 + 9 * amount - 17 * round;
+  const y = -4 - 7 * amount;
+  const top = 14 - 26 * amount;
+  ctx.beginPath();
+  ctx.moveTo(-w, y);
+  ctx.quadraticCurveTo(0, top, w, y);
+  ctx.quadraticCurveTo(0, top + 98 * amount, -w, y);
+  ctx.fillStyle = "#761b42";
+  ctx.fill();
+  ctx.strokeStyle = "#76223f";
+  ctx.lineWidth = 4.5;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+  if (amount > 0.15) {
+    ctx.clip();
+    ctx.fillStyle = "#f97891";
+    ctx.beginPath();
+    ctx.ellipse(0, 5 + 30 * amount, w * 0.8, 22 * amount, 0, 0, 7);
+    ctx.fill();
+  }
 }
 
 function face(t) {
@@ -27,11 +90,31 @@ function face(t) {
   lean += ((t < reading && !still.matches ? 1 : 0) - lean) * 0.14;
   ctx.clearRect(0, 0, 1254, 1254);
   ctx.save();
-  ctx.translate(-9 * lean, 6 * lean - 4 * breath);
-  ctx.translate(640, 1150);
-  ctx.rotate(0.003 * breath - 0.018 * lean);
-  ctx.translate(-640, -1150);
-  ctx.drawImage(sprite, 0, 0);
+  // Keep the forearms fixed. Upper-body displacement tapers to zero
+  // at the elbow line, so the sleeves meet the resting hands.
+  const elbow = 960;
+  ctx.drawImage(
+    sprite,
+    0,
+    elbow,
+    1254,
+    1254 - elbow,
+    0,
+    elbow,
+    1254,
+    1254 - elbow,
+  );
+  ctx.translate(0, elbow);
+  ctx.transform(
+    1,
+    0,
+    (24 * lean - 3 * breath) / elbow,
+    1 + (6 * breath - 11 * lean) / elbow,
+    0,
+    0,
+  );
+  ctx.translate(0, -elbow);
+  ctx.drawImage(sprite, 0, 0, 1254, elbow, 0, 0, 1254, elbow);
   if (t > nextBlink + 155) nextBlink = t + 2300 + rand() * 4300;
   if (!still.matches && t >= nextBlink) {
     for (const [x, y] of [
@@ -54,27 +137,7 @@ function face(t) {
       ctx.restore();
     }
   }
-  const open =
-    t < talking ? Math.sin(t * 0.031) + 0.6 * Math.cos(t * 0.019) : -2;
-  if (open < 0.26) {
-    ctx.translate(663, 556);
-    ctx.rotate(-0.25);
-    ctx.fillStyle = "#ffdbd4";
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 54, 44, 0, 0, 7);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(-34, -3);
-    ctx.quadraticCurveTo(0, 19, 34, -3);
-    ctx.strokeStyle = "#812c50";
-    ctx.lineWidth = 5;
-    ctx.stroke();
-    if (open > -0.8) {
-      ctx.quadraticCurveTo(0, 48, -34, -3);
-      ctx.fillStyle = "#ac3457";
-      ctx.fill();
-    }
-  }
+  mouth(t);
   ctx.restore();
 }
 
