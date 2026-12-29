@@ -24,7 +24,14 @@
         <path id="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14" />
       </svg>
     </button>
-    <button id="ai" aria-pressed="false" title="Aktifkan AI lokal">✦ AI</button>
+    <button
+      id="ai"
+      hidden
+      aria-pressed="true"
+      title="Matikan AI dan hapus konteks"
+    >
+      ✦ AI aktif
+    </button>
     <small id="state" role="status"></small>
   </header>
   <button id="dialogue" hidden>
@@ -33,7 +40,11 @@
   <section>
     <div role="log" id="log" aria-label="Chat simulasi"></div>
     <form>
+      <small id="privacy" hidden
+        >Chat dikirim ke Cloudflare AI. Hindari data pribadi.</small
+      >
       <input
+        aria-describedby="privacy"
         aria-label="Ketik pesan"
         maxlength="120"
         autocomplete="off"

@@ -107,7 +107,26 @@ function change(next) {
   );
 }
 change(mode);
+let nickname = "",
+  pet = "";
 function respond(text) {
+  const name = text.match(/(?:panggil aku|namaku) ([a-z-]+)/i)?.[1];
+  if (name && !/^(apa|siapa)$/i.test(name)) {
+    nickname = name[0].toUpperCase() + name.slice(1);
+    return "Oke, aku panggil kamu " + nickname + " ya 💜";
+  }
+  if (nickname && /namaku|nama aku/.test(text))
+    return "Kamu " + nickname + ", kan? 💜";
+  const animal = text.match(
+    /(?:kucing|anjing|kelinci)(?:ku)? (?:namanya|bernama) ([a-z-]+)/i,
+  )?.[1];
+  if (animal && !/^(apa|siapa)$/i.test(animal)) {
+    pet = animal[0].toUpperCase() + animal.slice(1);
+    return pet + "! Dia suka main apa?";
+  }
+  if (pet && /nama/.test(text) && /kucing|anjing|kelinci/.test(text))
+    return pet + ", dong! 💜";
+
   const request =
     text.match(/^!(rain|storm|clear|snow)\b/)?.[1] ||
     (/cerah|berhenti hujan/.test(text)
@@ -124,7 +143,8 @@ function respond(text) {
     return descriptions[request];
   }
   if (/cuaca|!help/.test(text)) return "Coba !rain, !clear, !storm atau !snow";
-  if (/hai|halo|hello|^hi\b/.test(text)) return "Hai Willy! Lagi ngapain? 💜";
+  if (/hai|halo|hello|^hi\b/.test(text))
+    return "Hai " + (nickname || "Willy") + "! Lagi ngapain? 💜";
   if (/tidur|ngantuk/.test(text))
     return "Istirahat dulu ya, aku temenin dari sini~";
   if (/kabar/.test(text)) return "Lagi santai sambil baca chat kamu hehe";
@@ -140,103 +160,92 @@ function respond(text) {
 }
 const aiButton = document.querySelector("#ai"),
   state = document.querySelector("#state");
-let worker,
-  ready = false,
-  busy = false,
-  timeout,
-  history = [],
-  waiting = [];
-function stopAI(reason = "") {
-  clearTimeout(timeout);
-  worker?.terminate();
-  worker = null;
-  ready = busy = false;
-  waiting = [];
+// Set this to the deployed Worker URL for GitHub Pages.
+const endpoint = location.hostname.endsWith(".workers.dev") ? "/chat" : "";
+aiButton.hidden = !endpoint;
+document.querySelector("#privacy").hidden = !endpoint;
+let enabled = Boolean(endpoint),
+  active;
+const waiting = [],
   history = [];
-  state.textContent = reason;
-  aiButton.textContent = "✦ AI";
-  aiButton.title = "Aktifkan AI lokal";
-  aiButton.setAttribute("aria-pressed", "false");
+function finish(text) {
+  message("Luna", text);
+  waiting.shift();
+  active = null;
+  generate();
 }
-function fail() {
-  const last = waiting.at(-1);
-  stopAI("AI gagal dimuat • Chat biasa aktif");
-  if (last) message("Luna", respond(last.toLowerCase()));
-}
-function generate() {
-  if (!ready || busy || !waiting.length) return;
-  busy = true;
+async function generate() {
+  if (active || !waiting.length || !enabled) return;
+  const user = { role: "user", content: waiting[0] };
+  const controller = new AbortController();
+  active = controller;
+  const timeout = setTimeout(() => controller.abort(), 18000);
   state.textContent = "Luna sedang mengetik…";
-  timeout = setTimeout(fail, 60000);
-  worker.postMessage({
-    mode,
-    messages: [...history, { role: "user", content: waiting[0] }],
-  });
+  const weather = {
+    rain: "hujan",
+    storm: "badai",
+    clear: "cerah",
+    snow: "salju",
+  }[mode];
+  try {
+    const response = await fetch(endpoint, {
+      method: "POST",
+      signal: controller.signal,
+      credentials: "omit",
+      referrerPolicy: "no-referrer",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        weather,
+        messages: [...history, user],
+      }),
+    });
+    if (!response.ok) throw Error("offline");
+    const data = await response.json();
+    const raw = data.answer;
+    if (typeof raw !== "string" || !raw.trim()) throw Error("empty");
+    if (active !== controller) return;
+    const text = raw
+      .replace(/^Luna\s*:\s*/i, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    const chars = Array.from(text);
+    const answer =
+      chars.length > 145
+        ? chars
+            .slice(0, 142)
+            .join("")
+            .replace(/\s+\S*$/, "") + "…"
+        : text;
+    history.push(user, { role: "assistant", content: answer });
+    if (history.length > 12) history.splice(0, 2);
+    state.textContent = "";
+    finish(answer);
+  } catch {
+    if (active !== controller) return;
+    state.textContent = "AI sibuk • Balasan lokal";
+    finish(respond(user.content.toLowerCase()));
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 aiButton.onclick = () => {
-  if (worker) {
-    stopAI();
-    return;
-  }
-  if (
-    !confirm(
-      "Aktifkan AI lokal (beta)? Jawaban bisa keliru atau kurang nyambung. Unduhan pertama sekitar 540 MB. Disarankan Wi-Fi dan RAM 4 GB atau lebih. Chat diproses di perangkat ini.",
-    )
-  )
-    return;
-  aiButton.setAttribute("aria-pressed", "true");
-  aiButton.title = "Matikan AI dan hapus ingatan sesi";
-  state.textContent = "Memuat AI…";
-  try {
-    const instance = new Worker("./luna-worker.js", { type: "module" });
-    worker = instance;
-    timeout = setTimeout(fail, 600000);
-    instance.onerror = () => {
-      if (worker === instance) fail();
-    };
-    instance.onmessage = ({ data }) => {
-      if (worker !== instance) return;
-      if (data.failed) {
-        fail();
-        return;
-      }
-      if (data.progress !== undefined) {
-        state.textContent =
-          data.progress >= 100
-            ? "Menyiapkan AI…"
-            : "Mengunduh AI " + data.progress + "%";
-        return;
-      }
-      clearTimeout(timeout);
-      if (data.ready) {
-        ready = true;
-        aiButton.textContent = "✦ AI aktif";
-        state.textContent = "";
-        generate();
-        return;
-      }
-      busy = false;
-      state.textContent = "";
-      const user = waiting.shift();
-      history.push(
-        { role: "user", content: user },
-        { role: "assistant", content: data.answer },
-      );
-      history = history.slice(-8);
-      message("Luna", data.answer);
-      generate();
-    };
-    instance.postMessage({ init: true });
-  } catch {
-    fail();
-  }
+  enabled = !enabled;
+  active?.abort();
+  active = null;
+  history.length = waiting.length = 0;
+  state.textContent = "";
+  aiButton.setAttribute("aria-pressed", String(enabled));
+  aiButton.textContent = enabled ? "✦ AI aktif" : "✦ AI mati";
+  aiButton.title = enabled
+    ? "Matikan AI dan hapus konteks"
+    : "Aktifkan Cloudflare AI";
+  document.querySelector("#privacy").hidden = !enabled;
 };
-
 form.onsubmit = (e) => {
   e.preventDefault();
   const text = input.value.trim();
   if (!text) return;
-  const useAI = worker && !/^!(rain|storm|clear|snow|help)\b/i.test(text);
+  const useAI = enabled && !/^!(rain|storm|clear|snow|help)\b/i.test(text);
   if (useAI && waiting.length >= 3) {
     state.textContent = "Tunggu balasan Luna dulu ya";
     return;

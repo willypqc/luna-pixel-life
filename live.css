@@ -375,3 +375,20 @@ button[hidden] {
     font-size: clamp(12px, 3.5vw, 17px);
   }
 }
+form {
+  position: relative;
+}
+#privacy {
+  position: absolute;
+  top: calc(100% + 3px);
+  left: 0;
+  font: 11px/1.1 Arial;
+  color: #fff;
+  text-shadow: 0 1px 4px #190537;
+  background: #21153599;
+  border-radius: 5px;
+  padding: 2px 4px;
+}
+section {
+  bottom: max(42px, env(safe-area-inset-bottom), 5vh);
+}

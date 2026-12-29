@@ -13,7 +13,6 @@ laptop.src = "laptop.svg";
 host.width = host.height = 1254;
 let reading = 0,
   speechStart = 0,
-  nextBlink = 2700,
   lean = 0;
 // Approximate Indonesian syllables until a voice track supplies real timings.
 let cues = [];
@@ -117,28 +116,6 @@ function face(t) {
   );
   ctx.translate(0, -elbow);
   ctx.drawImage(sprite, 0, 0, 1254, elbow, 0, 0, 1254, elbow);
-  if (t > nextBlink + 155) nextBlink = t + 2300 + rand() * 4300;
-  if (!still.matches && t >= nextBlink) {
-    for (const [x, y] of [
-      [542, 470],
-      [732, 422],
-    ]) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(-0.25);
-      ctx.fillStyle = "#ffdad3";
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 62, 40, 0, 0, 7);
-      ctx.fill();
-      ctx.strokeStyle = "#301332";
-      ctx.lineWidth = 11;
-      ctx.beginPath();
-      ctx.moveTo(-55, 0);
-      ctx.quadraticCurveTo(0, 32, 55, 0);
-      ctx.stroke();
-      ctx.restore();
-    }
-  }
   mouth(t);
   ctx.restore();
   if (laptop.naturalWidth) ctx.drawImage(laptop, 291, 876, 616, 378);
