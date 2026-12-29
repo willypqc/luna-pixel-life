@@ -1,0 +1,251 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #25134e;
+  color: white;
+  font:
+    clamp(15px, 1.52vw, 27px) Arial,
+    sans-serif;
+  overflow: hidden;
+}
+main,
+main > * {
+  position: absolute;
+}
+main {
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 90% 70%, #db85ba, transparent 55%),
+    linear-gradient(115deg, #291752, #7646a7 75%, #573386);
+}
+#window {
+  width: 38%;
+  height: 65%;
+  border: solid #211345;
+  border-width: 0 1.6vw 2.6vh 0;
+  box-shadow:
+    0 4px #b375ea,
+    0 8px 35px #2c1058;
+}
+#window canvas,
+#window:after,
+#shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+canvas {
+  image-rendering: pixelated;
+}
+#window:after {
+  content: "";
+  background:
+    linear-gradient(
+      90deg,
+      transparent 48%,
+      #21134a 48% 52%,
+      #9463c7 52% 52.6%,
+      transparent 52.6%
+    ),
+    linear-gradient(
+      5deg,
+      transparent 67%,
+      #21134a 67% 71%,
+      #9463c7 71% 71.7%,
+      transparent 71.7%
+    );
+}
+#chair {
+  left: 57%;
+  transform: translateX(-50%);
+  bottom: 4%;
+  height: 68%;
+  width: 80vh;
+  border-radius: 35% 35% 9% 9%;
+  background: linear-gradient(
+    90deg,
+    #27104e,
+    #522789,
+    #180e37 24% 76%,
+    #522789,
+    #27104e
+  );
+  border: 1vh solid #180932;
+  box-shadow:
+    inset 1vh 0.5vh #d884ff,
+    inset -1vh 0 #7948aa;
+}
+#desk {
+  bottom: 0;
+  width: 100%;
+  height: 6%;
+  border-top: 4px solid #2c1249;
+  background:
+    linear-gradient(#f1adff99, #45226f66),
+    repeating-linear-gradient(90deg, #653884, #b25dae 12%, #723490 16%);
+  box-shadow: 0 -2px #ffc8ef;
+}
+#luna {
+  left: 58%;
+  bottom: -3%;
+  height: 101%;
+  transform: translateX(-50%);
+}
+#shade {
+  background: radial-gradient(
+    ellipse 45% 45% at 5% 90%,
+    #110830bb,
+    transparent
+  );
+}
+header,
+section {
+  position: fixed;
+  left: max(1.7vw, 16px);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header {
+  top: max(16px, env(safe-area-inset-top));
+}
+b {
+  background: #ed254a;
+  padding: 0.34em 0.65em;
+  border-radius: 2em;
+  font-size: 0.9em;
+}
+section {
+  bottom: max(4vh, env(safe-area-inset-bottom));
+  width: min(90vw, max(25vw, 295px));
+  display: block;
+}
+#log {
+  line-height: 1.35;
+  text-shadow:
+    0 2px 4px #15032f,
+    0 0 7px #190937;
+  overflow-wrap: anywhere;
+}
+#log div {
+  margin-bottom: 0.4em;
+  animation: enter 0.28s ease-out;
+}
+strong {
+  margin-right: 0.65em;
+  font-weight: 800;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+form,
+button {
+  display: flex;
+  align-items: center;
+}
+form,
+#sound {
+  background: #27104b44;
+  backdrop-filter: blur(7px);
+  border: 1px solid #ffffffad;
+  border-radius: 3em;
+}
+form {
+  margin-top: 1em;
+  padding-left: 1em;
+}
+form:focus-within {
+  background: #261041ac;
+  border-color: white;
+}
+input,
+button {
+  font: inherit;
+  color: white;
+  border: none;
+  background: none;
+}
+input {
+  width: 100%;
+  outline: none;
+  font-size: 0.88em;
+}
+::placeholder {
+  color: #fff;
+}
+button {
+  justify-content: center;
+  cursor: pointer;
+  min-width: max(42px, 2.2em);
+  height: max(42px, 2.2em);
+}
+svg {
+  width: 1.1em;
+  stroke: white;
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+@media (max-aspect-ratio: 6/5) {
+  #luna {
+    left: 54%;
+    height: min(91dvh, 139vw);
+    bottom: 12%;
+  }
+  #chair {
+    left: 54%;
+    width: 99vw;
+    height: min(63dvh, 94vw);
+    bottom: 12%;
+  }
+  #window {
+    width: 63%;
+    height: 61%;
+  }
+  #desk {
+    height: 18%;
+  }
+  #shade {
+    background: linear-gradient(transparent 54%, #170835df);
+  }
+  section {
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-height: 500px) {
+  #log div:nth-last-child(n + 4) {
+    display: none;
+  }
+  section {
+    width: 36vw;
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #log div {
+    animation: none;
+  }
+}
+@media (max-aspect-ratio: 3/5) {
+  #luna,
+  #chair {
+    bottom: 20%;
+  }
+  #desk {
+    height: 24%;
+  }
+}
+#city {
+  background: #eddbff;
+}
+#window {
+  background: #f1daff;
+}

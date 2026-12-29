@@ -1,0 +1,356 @@
+<!doctype html><html lang=id><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1,viewport-fit=cover"><title>Luna • Hari kecilku</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#392b49;color:#473053;font: bold 15px 'Trebuchet MS',system-ui;overflow:hidden;user-select:none}
+#world,#light{position:fixed;inset:0;background:center 65%/cover url(room.png);image-rendering:pixelated}
+#light{background:none;pointer-events:none}
+header,footer{position:fixed;display:flex;align-items:center;gap:10px}
+header{top:max(22px,env(safe-area-inset-top));left:4vw;right:4vw;justify-content:space-between}
+footer{bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%)}
+button,dialog,.box{font:inherit;color:inherit;background:#fff3db;border:3px solid #49304f;border-radius:10px;box-shadow:inset 0 3px #fffdf7,inset 0 -5px #e8bc96,0 4px #49304f;padding:10px 14px 13px}
+button{cursor:pointer;touch-action:manipulation}
+button:hover,button:focus-visible{background:#ffe3a6}header button:active,footer button:active{transform:translateY(3px)}
+footer button{padding:7px 3px 10px;min-width:clamp(55px,15vw,86px);font-size:12px;display:grid;justify-items:center;gap:3px}
+footer button.on{background:#eddaff;box-shadow:inset 0 -5px #c0a1e6,0 4px #49304f}
+canvas{image-rendering:pixelated}footer canvas{width:30px}
+header button{display:flex;align-items:center;gap:10px;text-align:left}
+header b{font-size:20px;letter-spacing:.6px}small{display:block;font-size:12px;color:#76547e}time{font:bold 21px monospace}
+#actor{position:fixed;left:50%;bottom:clamp(106px,18dvh,20dvh);transform:translateX(-50%);width:min(85vw,46dvh);padding:0;background:none;border:none;box-shadow:none}
+#actor canvas{width:100%;display:block;position:relative}
+#actor:before{content:'';position:absolute;bottom:-1%;left:15%;width:70%;height:8%;border-radius:100%;background:#55346544}
+#response{position:absolute;bottom:103%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#fff5ef;font:bold 19px monospace;text-shadow:2px 2px #442448,-2px -2px #442448,2px -2px #442448,-2px 2px #442448}
+dialog{padding:22px;width:min(90vw,370px);max-height:84dvh}dialog::backdrop{background:#27133180}dialog button{float:right}p{font-size:14px;font-weight:500;line-height:1.5}section{padding:8px 0;border-top:1px dashed #c19397;font-size:14px}
+@media(min-aspect-ratio: 3/2){#actor{bottom:12%}} @media(max-height:550px){footer{left:auto;right:14px;transform:none;gap:5px;display:grid;grid-template-columns:1fr 1fr}footer button{min-width:60px}#actor{width:54dvh;bottom:15%}header{top:10px;left:10px;right:10px}header button{padding:6px 9px}}
+#actor,.place{position:fixed;transform:translate(-50%,-100%);width:var(--size);padding:0;box-shadow:none;border:none;background:none;bottom:auto;touch-action:manipulation}
+.place{z-index:1;width:calc(var(--size)*1.15)}
+.place:hover,.place:focus-visible{background:none}
+.place canvas{width:100%;display:block}
+#response{font-size:15px;left:var(--shift,50%);bottom:96%}
+#light{z-index:2}#actor{z-index:3}header,footer{z-index:4}
+#world{cursor:crosshair}
+#sound{font-size:18px;padding:9px}
+#dot{position:fixed;pointer-events:none;transform:translate(-50%,-50%);border:3px solid #fff6cd;box-shadow:0 0 0 2px #784672;border-radius:50%;width:26px;height:10px}
+@media(max-width:480px){header{gap:5px}header button,.box{padding:6px 8px 10px}header b{font-size:16px}time{font-size:17px}header button{gap:5px}footer{gap:5px}footer button{min-width:17vw}}
+footer button[aria-disabled=true]{filter:saturate(.28) brightness(.83);cursor:not-allowed}
+#hint{position:fixed;bottom:113px;left:50%;transform:translateX(-50%);background:#382243ee;color:#fff2ce;padding:8px 14px;border-radius:14px;z-index:6;font-size:13px;width:max-content;max-width:92vw;text-align:center}
+#hint:empty{display:none}
+header{left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));gap:7px;top:max(14px,env(safe-area-inset-top));z-index:8}
+#info{margin-right:auto;padding:6px 10px 9px;min-width:146px}
+#info canvas{border-radius:50%;background:#e5cffb;border:2px solid #473053;width:44px!important}
+#gear,#sound{display:grid;place-items:center;width:48px;height:48px;padding:0 0 4px;font-size:22px}
+#gear[aria-pressed=true]{background:#d8bdff;box-shadow:inset 0 -5px #ac84dd,0 4px #49304f}
+#gear[aria-pressed=true] path{display:none}
+#gear svg{width:26px}
+.box{text-align:center;padding:6px 12px 9px}
+footer{padding:7px 7px 10px;background:#533351e6;border:3px solid #36263f;box-shadow:inset 0 2px #ac7396,0 4px #36263f;border-radius:15px;gap:4px;z-index:7;bottom:max(14px,env(safe-area-inset-bottom))}
+footer button{border-width:2px;min-width:clamp(48px,17vw,84px);padding:6px 2px 9px}
+footer button[aria-disabled=true]{filter:saturate(.55) brightness(.85)}
+#hint{z-index:9;bottom:calc(105px + env(safe-area-inset-bottom))}
+#sleep{position:absolute;display:none;left:28%;bottom:62%;pointer-events:none}
+.asleep #sleep{display:block}
+#sleep i{position:absolute;font:900 clamp(19px,3vh,28px) monospace;color:#ffefad;text-shadow:2px 2px #442448,-1px -1px #442448;animation:drift 3.3s infinite linear}
+#sleep i:nth-child(2){animation-delay:-1.1s;color:white}
+#sleep i:last-child{animation-delay:-2.2s;color:#eadbff}
+@keyframes drift{0%{transform:translate(0,-12px) scale(.45);opacity:0}22%{opacity:1}45%{transform:translate(-16px,-45px) scale(.85)}75%{opacity:1}100%{transform:translate(3px,-95px) scale(1.3);opacity:0}}
+@media(max-width:410px){header{gap:4px;left:6px;right:6px}#info{min-width:0;gap:3px;padding:5px 4px 9px}#info canvas{width:33px!important}#gear,#sound{width:44px;height:44px}.box{padding:5px 7px 8px}}
+@media(max-height:550px){footer{display:flex;left:50%;right:auto;transform:translateX(-50%);bottom:7px;padding:3px 4px 6px}footer button{min-width:clamp(48px,14vw,70px);padding:2px 1px 6px;font-size:10px}footer canvas{width:21px}header{top:6px}#info canvas{width:30px!important}#hint{bottom:72px}#sleep{bottom:49%}}
+.place:before{content:'';position:absolute;bottom:6%;left:9%;width:82%;height:10%;border-radius:50%;background:#59254644;z-index:-1}
+.place[aria-label=Bekerja]:before{bottom:0;left:38%;width:54%}
+.place[aria-label=Bekerja]{clip-path:inset(47% 9% 0 38%)}
+.place[aria-label=Makan],.place[aria-label=Tidur]{clip-path:inset(21% 5% 5%)}
+#dot{z-index:2}
+</style><div id=hint role=status></div>
+<div id=world></div><div id=light></div>
+<button id=actor aria-label="Sapa Luna"><canvas width=160 height=160></canvas><span id=sleep aria-hidden=true><i>Z</i><i>Z</i><i>Z</i></span><span id=response aria-live=polite></span></button>
+<header><button id=info aria-label="Jadwal Luna"><canvas width=15 height=15 style="width:34px"></canvas><span><b>Luna</b><small></small></span>☰</button><button id=gear aria-label="Headset Luna"><svg viewBox="0 0 26 26" stroke="#422646" fill="none" stroke-width="2.5"><polyline points="3 16 3 10 5 10 5 7 8 7 8 4 18 4 18 7 21 7 21 10 23 10 23 16"/><rect x="2" y="13" width="6" height="9" fill="#a080e6"/><rect x="18" y="13" width="6" height="9" fill="#a080e6"/><path d="M2 2L24 24"/></svg></button><button id=sound aria-label="Suara" title="Suara">♪</button><div class=box><time></time><small id=phase></small></div></header>
+<footer></footer>
+<dialog><button aria-label=Tutup onclick="this.parentNode.close()">✕</button><h3>Sehari bersama Luna</h3><p>Jam mengikuti perangkatmu. Ketuk lantai untuk berjalan, laptop untuk bekerja, meja untuk makan, dan ranjang untuk tidur. Ikon headset mengubah tampilan Luna. Saat tidur, headset dilepas otomatis. Tombol ♪ mengatur musik dan efek suara. Luna tidur pukul 22.00–06.00. Biarkan dia menyelesaikan makan dan beristirahat sesudahnya. Setelah sebentar, Luna kembali ke rutinitasnya.</p>
+<section>06.00　Bangun dan olahraga</section><section>07.00　Sarapan</section><section>08.00　Kerja dan jeda singkat</section><section>12.00　Makan siang dan membaca</section><section>13.00　Kembali bekerja</section><section>17.00　Olahraga dan minum</section><section>18.00　Makan malam</section><section>19.00　Membaca dan bersantai</section><section>22.00　Tidur</section>
+<p>Saat bekerja, Luna minum setiap menit ke-25 dan melakukan peregangan setiap menit ke-50 selama beberapa menit.</p></dialog>
+<script>
+const $=s=>document.querySelector(s),sheet=new Image(),ctx=$('#actor canvas').getContext('2d')
+sheet.src='luna.png'
+const names=['Bekerja','Menyapa','Makan','Minum','Peregangan','Olahraga','Tidur','Membaca']
+const phrases=['Fokus dulu, ya!','Hai, teman!','Nyam! Makasih ♡','Ah, segar!','Jadi lebih rileks!','Ayo, ikut gerak!','Z z z','Satu bab lagi…']
+function routine(h,m){
+ if(h<6||h>=22)return 6
+ if(h===6)return m<10?4:m<30?5:m<35?3:7
+ if(h===7||h===12||h===18)return m<23?2:m<29?3:7
+ if(h===17)return m<20?5:m<27?3:m<35?4:7
+ if(h>=19)return m>=40&&m<45?3:7
+ return m>=50&&m<54?4:m>=25&&m<28?3:0
+}
+function icon(canvas,lines){
+ const g=canvas.getContext('2d'),palette={x:'#492f58',y:'#ffd16f',p:'#fa7894',w:'#fffdf4',b:'#91cfde',v:'#ab84eb',d:'#704472'}
+ lines.split('/').forEach((r,j)=>[...r].forEach((c,i)=>{if(palette[c]){g.fillStyle=palette[c];g.fillRect(i,j,1,1)}}))
+}
+icon($('#info canvas'),'.....xxx/...xxyyx/..xyyyx....y/.xyyyx....yyy/.xyyyx.....y/xyyyx/xyyyx.......x/xyyyx......xyx/xyyyyx....xyyx/.xyyyyxxxxyyyx/.xyyyyyyyyyyx/..xyyyyyyyyx/...xx yyyyxx/.....xxxxx')
+const icons=[
+'//...xxx...xxx/..xpppx.xpppx/.xpwwppxpppppx/.xpwpppppppppx/.xpppppppppppx/..xpppppppppx/...xpppppppx/....xpppppx/.....xpppx/......xpx/.......x',
+'//......xxx/.....xwwwx/....xwwwwwx/...xwwwwwwwx/..xwwwwwwwwwx/..xwwwwwwwwwx/.xwwwwwwwwwwwx/.xwwwxxxxxwwwx/.xwwwxdddxwwwx/.xwwwxdddxwwwx/..xxxxxxxxxxx',
+'....x...x/...x...x/....x...x//.xxxxxxxxxxx/.xwwwwwwwwwxxx/.xwbbbbbbbwxxwx/.xwbwwbbbbwxxwx/.xwbbbbbbbwxxx/..xwbbbbbbx/...xxxxxxx//.xxxxxxxxxxxxx',
+'.....x...x/....xyx.xy x/...xyyyxyyyx/....xxxxxxx/......x/..x...x...x/..x..xxx..x/...xxvvvxx/.....xvx/.....xxx/....x...x/...x.....x/..x.......x',
+'//...xx.....xx/.xxxvx...xvxxx/xvxxvx...xvxxvx/xvxxvxxxxxvxxvx/xvxxvwwwwwvxxvx/xvxxvxxxxxvxxvx/xvxxvx...xvxxvx/.xxxvx...xvxxx/...xx.....xx']
+const walk=new Image(),actor=$('#actor'),sound=$('#sound')
+walk.src='walk.png'
+const bare=new Image(),stride=new Image(),gear=$('#gear')
+bare.src='bare.png';stride.src='stride.png'
+let wear=true,shown
+try{wear=localStorage.lunaWear!=='off'}catch{}
+gear.onclick=()=>{
+ if(a===6){hint('Headset dilepas saat Luna tidur.');return}
+ wear=!wear
+ try{localStorage.lunaWear=wear?'on':'off'}catch{}
+ hint(wear?'Headset dipasang':'Headset dilepas')
+}
+function outfit(){
+ const on=wear&&a!==6,src=on?sheet:bare
+ if(shown!==on&&src.naturalWidth){
+ shown=on
+ gear.setAttribute('aria-pressed',on)
+ gear.title=on?'Lepas headset':'Pasang headset'
+ const portrait=$('#info canvas');portrait.width=portrait.height=64
+ portrait.getContext('2d').drawImage(src,683,0,204,196,0,0,64,64)
+ }
+ gear.setAttribute('aria-disabled',a===6)
+ actor.classList.toggle('asleep',a===6&&!moving)
+ return on
+}
+function fy(v){
+ const height=innerHeight,limit=$('footer').getBoundingClientRect().top-7
+ return Math.min(height,limit/.87)*v
+}
+let ac,buffer,enabled=true,nextSound=0
+const track='sfx.wav'
+const tracks=['night.mp3','focus.mp3','meal.mp3','sport.mp3']
+let gains=[],current=-1,notice,ate=0,drank=0,exercised=0
+function music(){
+ tracks.forEach((src,i)=>{
+ let g=gains[i]=ac.createGain();g.gain.value=0;g.connect(ac.destination)
+ fetch(src).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(buf=>{
+ let song=ac.createBufferSource();song.buffer=buf;song.loop=true;song.connect(g);song.start()
+ }).catch(()=>hint('Musik tidak dapat dimuat'))
+ })
+}
+function mix(h){
+ if(!ac)return
+ let index=a===6?0:[4,5].includes(a)?3:[2,3].includes(a)?2:h>=19||h<7?0:1
+ if(current===index)return
+ current=index
+ gains.forEach((g,i)=>g.gain.setTargetAtTime(i===index?(i===0?.14:.24):0,ac.currentTime,.55))
+}
+function hint(text){
+ clearTimeout(notice);$('#hint').textContent=text
+ notice=setTimeout(()=>$('#hint').textContent='',2400)
+}
+function block(i){
+ let d=new Date(),h=d.getHours(),n=+d
+ if(h>=22||h<6)return 'Luna tidur sampai pukul 06.00 ☾'
+ if(a===6)return 'Luna sedang tidur sebentar.'
+ if(moving)return 'Tunggu Luna sampai dulu, ya.'
+ if(i===a&&i!==1)return 'Luna sedang '+names[i].toLowerCase()+'.'
+ if(a===2&&(i!==3||n-start<6000))return 'Tunggu Luna selesai makan.'
+ if(a===3&&n-start<6500)return 'Luna sedang minum.'
+ if([4,5].includes(a)&&n-start<3800)return 'Sebentar, gerakannya belum selesai.'
+ if(i===2&&n-ate<1800000)return 'Luna masih kenyang.'
+ if(i===3&&n-drank<90000)return 'Luna baru saja minum.'
+ if(i===5&&n-ate<1200000)return 'Istirahat dulu setelah makan.'
+ if(i===5&&n-exercised<120000)return 'Luna sedang mengatur napas.'
+ if(i===6&&h<11)return 'Luna masih segar pagi ini.'
+ if(i===0&&h>=20)return 'Sudah waktunya bersantai.'
+ return ''
+}
+function unlock(){
+ if(!enabled||!window.AudioContext)return
+ if(!ac){
+  ac=new AudioContext();music()
+  fetch(track).then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(b=>buffer=b).catch(()=>{})
+ }
+ if(ac.state==='suspended')ac.resume()
+}
+window.addEventListener('pointerdown',unlock,true)
+window.addEventListener('keydown',unlock,true)
+sound.onclick=()=>{
+ enabled=!enabled;sound.textContent=enabled?'♪':'×'
+ sound.setAttribute('aria-pressed',enabled)
+ if(enabled){unlock();fx(1)}else ac?.suspend()
+}
+function fx(i){
+ if(!ac||!enabled||document.hidden)return
+ let t=ac.currentTime,g=ac.createGain();g.connect(ac.destination)
+ const sample={2:[2.69,.53],3:[3.88,.48],4:[5.15,.52],6:[5.15,.52],7:[5.15,.52]}[i]
+ if(sample&&buffer){
+ let p=ac.createBufferSource();p.buffer=buffer;p.connect(g);g.gain.value=.32;p.start(t,...sample);return
+ }
+ let osc=ac.createOscillator(),freq=i===1?770:i===0?750+Math.random()*440:165+Math.random()*35
+ osc.type=i===0?'triangle':'sine';osc.frequency.value=freq
+ osc.frequency.exponentialRampToValueAtTime(i===1?1100:60,t+.055)
+ g.gain.value=i===0?.012:.075;g.gain.exponentialRampToValueAtTime(.0001,t+(i===1?.24:i===0?.035:.11))
+ osc.connect(g);osc.start();osc.stop(t+.25)
+}
+const points=[[.18,.62],[.50,.77],[.50,.62],[.50,.62],[.45,.79],[.58,.79],[.82,.62],[.68,.77]]
+let x=.5,y=.78,a=1,goal=[x,y],manual=false,moving=false,start=0,until=0,last=performance.now(),route=[],dir=1,roam=Date.now()+45000
+const dot=document.createElement('div');dot.id='dot';dot.hidden=true;document.body.append(dot)
+const places=[0,2,6].map(i=>{
+ const el=document.createElement('button');el.className='place';el.setAttribute('aria-label',names[i]);el.innerHTML='<canvas width=200 height=200></canvas>'
+ document.body.append(el);el.onclick=()=>visit(i)
+ const g=el.firstChild.getContext('2d')
+ function draw(){
+ if(i===0){
+ // The laptop and desk are the right part of the seated sprite.
+ g.save();g.beginPath();g.moveTo(92,144);g.lineTo(124,144);g.lineTo(143,99);g.lineTo(181,99);g.lineTo(181,198);g.lineTo(85,198);g.lineTo(85,153);g.closePath();g.clip()
+ g.drawImage(sheet,0,0,314,314,0,0,200,200);g.restore()
+ g.fillStyle='#452b4b';g.fillRect(84,145,28,49);g.fillStyle='#d29a79';g.fillRect(87,149,21,43)
+ }else g.drawImage(walk,i===2?627:0,627,627,627,0,0,200,200)
+ }
+ ;(i===0?sheet:walk).decode().then(draw)
+ return {i,el}
+})
+let barriers=[],H,W,size
+const clamp=(n,l,h)=>Math.max(l,Math.min(h,n))
+const metric=(p,q)=>Math.hypot((p[0]-q[0])*W,(p[1]-q[1])*H)
+function free([u,v]){
+ return u>=.08&&u<=.92&&v>=.575&&v<=.882&&!barriers.some(([l,t,r,b])=>u>l&&u<r&&v>t&&v<b)
+}
+// Intersect each entire segment with furniture footprints expanded for Luna's feet.
+function clearPath(p,q){
+ return barriers.every(box=>{
+ box=[box[0]-.0003,box[1]-.0003,box[2]+.0003,box[3]+.0003];let lo=0,hi=1
+ for(let k=0;k<2;k++){
+ const d=q[k]-p[k]
+ if(Math.abs(d)<1e-9){if(p[k]<=box[k]||p[k]>=box[k+2])return true;continue}
+ const m=(box[k]-p[k])/d,n=(box[k+2]-p[k])/d
+ lo=Math.max(lo,Math.min(m,n));hi=Math.min(hi,Math.max(m,n))
+ }
+ return lo>=hi
+ })
+}
+function nearest(p){
+ const xs=[clamp(p[0],.081,.919)],ys=[clamp(p[1],.576,.881)]
+ for(let [l,t,r,b] of barriers){xs.push(l-.002,r+.002);ys.push(t-.002,b+.002)}
+ return xs.flatMap(u=>ys.map(v=>[u,v])).filter(p=>free(p)&&clearPath(p,p)).sort((a,b)=>metric(p,a)-metric(p,b))[0]
+}
+function plan(from,to){
+ const nodes=[from,nearest(to)]
+ for(const [l,t,r,b] of barriers)
+ for(const u of [l-.002,r+.002])for(const v of [t-.002,b+.002])if(free([u,v])&&clearPath([u,v],[u,v]))nodes.push([u,v])
+ const cost=nodes.map(()=>Infinity),prev=[],seen=new Set()
+ cost[0]=0
+ while(true){
+ let j=-1
+ cost.forEach((d,i)=>{if(!seen.has(i)&&d<(cost[j]??Infinity))j=i})
+ if(j<0){let best=0;for(const k of seen)if(metric(nodes[k],to)<metric(nodes[best],to))best=k;const fallback=[];for(let k=best;k;k=prev[k])fallback.unshift(nodes[k]);return fallback.length?fallback:[from]}
+ if(j===1)break
+ seen.add(j)
+ nodes.forEach((p,i)=>{
+ let d=cost[j]+metric(nodes[j],p)
+ if(d<cost[i]&&clearPath(nodes[j],p)){prev[i]=j;cost[i]=d}
+ })
+ }
+ const result=[]
+ for(let i=1;i;i=prev[i])result.unshift(nodes[i])
+ return result
+}
+function layout(){
+ W=innerWidth;H=fy(1)
+ const tall=W<H
+ size=Math.min(W*.455,H*(innerHeight<500?.39:.43))
+ document.documentElement.style.setProperty('--size',size+'px')
+ const rx=size/W,ry=size/H
+ const desk=tall?.245:.34,bed=Math.min(.775,1-.54*rx),food=Math.max(.166,.43*rx)
+ const back=.592,side=.667,front=.855
+ const anchors={0:[desk,back],6:[bed,side],2:[food,front]}
+ barriers=[]
+ for(let {i,el} of places){
+ const [u,v]=anchors[i]
+ const width=i===0?1:i===2?.99:1.17
+ el.style.width=size*width+'px'
+ el.style.left=(u*W)+'px'
+ el.style.top=(v*H+size*(i===0?.03:i===2?.09:.11))+'px'
+ barriers.push([u-rx*(i===0?.28:.60),v-ry*(i===0?.20:.32),u+rx*(i===0?.54:.60),v+.08*ry])
+ }
+ // Shelves and plant at the back wall.
+ barriers.push([0,.48,.143,.636],[.857,.48,1,.636])
+ points[0]=[desk,back+ry*.10]
+ points[6]=[bed,side+ry*.10]
+ points[2]=points[3]=[food,front-ry*.35]
+ points[4]=[.52,.77];points[5]=[.575,.795];points[7]=[.64,.825]
+ ;[x,y]=nearest([x,y])
+ if(moving){
+ route=plan([x,y],a===1?goal:points[a])
+ goal=route.at(-1)||[x,y]
+ if(!route.length)route=[goal]
+ dot.style.left=goal[0]*W+'px';dot.style.top=goal[1]*H+'px'
+ }else if([0,2,3,6].includes(a)){[x,y]=nearest(points[a])}
+}
+onresize=layout;layout()
+function go(i,pt,visitor){
+ if(visitor&&block(i)){hint(block(i));return}
+ if(a===2)ate=Date.now()
+ if(a===3)drank=Date.now()
+ if(a===5)exercised=Date.now()
+ route=plan([x,y],pt)
+ if(!route.length){hint('Jalannya tertutup.');return}
+ a=i;manual=visitor;goal=route.at(-1);until=Infinity
+ moving=true;nextSound=0
+ dot.hidden=false;dot.style.left=goal[0]*W+'px';dot.style.top=goal[1]*H+'px'
+}
+function visit(i){go(i,i===1?[x,y]:points[i],true)}
+const buttons=['Sapa','Makan','Minum','Regang','Senam'].map((label,i)=>{
+ let b=document.createElement('button');b.innerHTML='<canvas width=15 height=15></canvas>'+label
+ icon(b.firstChild,icons[i]);b.onclick=()=>visit(i+1);$('footer').append(b);return b
+})
+actor.onclick=()=>visit(1)
+$('#info').onclick=()=>$('dialog').showModal()
+$('#world').onclick=e=>go(1,[Math.max(.1,Math.min(.9,e.clientX/innerWidth)),Math.max(.575,Math.min(.87,e.clientY/fy(1)))],true)
+function tick(t){
+ let dt=Math.min(.08,(t-last)/1000);last=t
+ const now=new Date(),h=now.getHours(),m=now.getMinutes(),normal=routine(h,m)
+ if(manual&&(+now>=until||normal===6))manual=false
+ mix(h)
+ if(!manual&&a!==normal)go(normal,points[normal],false)
+ if(!manual&&!moving&&[0,7].includes(a)&&+now>roam){
+ roam=+now+70000;go(4,[.2+Math.random()*.6,.73+Math.random()*.07],true)
+ }
+ if(moving){
+ let [gx,gy]=route[0],dx=gx-x,dy=gy-y,dist=metric([x,y],[gx,gy]),step=dt*Math.max(size*1.22,W*.165)
+ if(Math.abs(dx)>.001)dir=dx<0?-1:1
+ if(dist<=step){x=gx;y=gy;route.shift()
+ if(!route.length){moving=false;dot.hidden=true;start=+now;until=start+(a===1?4000:11000);nextSound=0}
+ }else{x+=dx*step/dist;y+=dy*step/dist}
+ }
+ if(t>=nextSound){
+ fx(moving?8:a);nextSound=t+(moving?310:[235+Math.random()*170,7000,1880,2400,2900,940,15000,5700][a])
+ }
+ const phase=h<6||h>=18?3:h<10?0:h<16?1:2
+ $('time').textContent=[h,m].map(x=>String(x).padStart(2,'0')).join(':')
+ $('#phase').textContent=['Pagi','Siang','Sore','Malam'][phase]
+ $('#light').style.background=['#ffcc8021','transparent','linear-gradient(#ff875555,#c14a4622)','linear-gradient(#110d51cf,#24205e99 55%,#471f5266)'][phase]
+ $('header button small').textContent=moving?'Berjalan':names[a]
+ buttons.forEach((b,i)=>{b.classList.toggle('on',manual&&i+1===a);const why=block(i+1);b.setAttribute('aria-disabled',!!why);b.title=why||names[i+1]})
+ let elapsed=+now-start
+ $('#response').textContent=moving||a===6?'':manual&&elapsed<3100?phrases[a]:''
+ actor.style.setProperty('--shift','calc(50% + '+((Math.max(.23,Math.min(.77,x))-x)*innerWidth)+'px)')
+ actor.style.left=x*100+'%'
+ const pose=moving?-1:a
+ actor.style.top=(H*y-size*(pose===6?.16:pose===0?.10:pose===2||pose===3?-.115:0))+'px'
+ places.forEach(({el,i},k)=>{
+ const front=y<barriers[k][3]&&!(pose===6&&i===6)
+ el.style.zIndex=front?4:1
+ el.style.filter=front&&phase===3?'brightness(.65)':'none'
+ })
+ places[0].el.style.visibility=!moving&&a===0?'hidden':'visible'
+ actor.style.filter=phase===3?'brightness(.85)':'none'
+ const worn=outfit(),body=worn?sheet:bare,steps=worn?walk:stride
+ ctx.clearRect(0,0,160,160)
+ if(moving&&steps.naturalWidth){
+ let f=Math.floor(t/155)%2
+ ctx.save();if(dir<0){ctx.translate(160,0);ctx.scale(-1,1)}
+ ctx.drawImage(steps,f*627+59,59,510,517,0,f?-3:0,160,160);ctx.restore()
+ }else if(!moving&&body.naturalWidth){
+ let f=Math.floor(elapsed/[230,550,940,1200,1450,470,1900,2600][a])%2
+ ctx.drawImage(body,Math.round((a%2*2+f)*313.5),Math.round(Math.floor(a/2)*313.5),313,313,0,0,160,160)
+ }
+ requestAnimationFrame(tick)
+}
+requestAnimationFrame(tick)
+</script></html>
