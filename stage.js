@@ -8,6 +8,8 @@ const host = document.querySelector("#luna"),
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 const sprite = new Image();
 sprite.src = "host.png";
+const laptop = new Image();
+laptop.src = "laptop.svg";
 host.width = host.height = 1254;
 let reading = 0,
   speechStart = 0,
@@ -139,6 +141,7 @@ function face(t) {
   }
   mouth(t);
   ctx.restore();
+  if (laptop.naturalWidth) ctx.drawImage(laptop, 205, 968, 780, 286);
 }
 
 function skyline() {
