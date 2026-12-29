@@ -16,6 +16,42 @@ let mode = "rain",
   autoTimer,
   stormTimer;
 const pick = (list) => list[Math.floor(Math.random() * list.length)];
+const bubble = document.querySelector("#dialogue");
+const words = document.querySelector("#words");
+const rest = document.querySelector("#rest");
+let typing, dismiss;
+function showDialogue(text, duration) {
+  clearInterval(typing);
+  clearTimeout(dismiss);
+  bubble.hidden = false;
+  bubble.setAttribute("aria-label", "Luna: " + text);
+  const letters = Array.from(text);
+  let n = 0;
+  function reveal() {
+    words.textContent = letters.slice(0, n).join("");
+    rest.textContent = letters.slice(n).join("");
+    if (n >= letters.length) clearInterval(typing);
+  }
+  bubble.onclick = () => {
+    if (n >= letters.length) bubble.hidden = true;
+    else {
+      n = letters.length;
+      reveal();
+    }
+  };
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+    n = letters.length;
+  else
+    typing = setInterval(() => {
+      n++;
+      reveal();
+    }, 36);
+  reveal();
+  dismiss = setTimeout(
+    () => (bubble.hidden = true),
+    Math.max(duration, letters.length * 36) + 3200,
+  );
+}
 function message(name, text) {
   const line = document.createElement("div"),
     tag = document.createElement("strong");
@@ -30,6 +66,7 @@ function message(name, text) {
     log.firstChild.remove();
   if (name === "Luna") {
     const duration = talk(text);
+    showDialogue(text, duration);
     speaking(true);
     clearTimeout(quietTimer);
     quietTimer = setTimeout(() => speaking(false), duration);
@@ -119,7 +156,7 @@ message("Nana", "Hai Luna!");
 message("Willy", "Aku baru datang 👋");
 message("Luna", "Hai Willy! 💜");
 setInterval(() => {
-  if (document.hidden || input.value) return;
+  if (document.hidden || input.value || !bubble.hidden) return;
   const [name, text] = pick([
     ["Nana", "Luna udah makan?"],
     ["Kuro", "Tim begadang hadir 👋"],
