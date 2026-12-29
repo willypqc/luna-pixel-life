@@ -344,3 +344,34 @@ button[hidden] {
   background: #7347a6;
   color: white;
 }
+#ai,
+#state:not(:empty) {
+  background: #201139bb;
+  color: #fff;
+  padding: 0 0.7em;
+  border: 1px solid #eadbff99;
+  border-radius: 22px;
+  font: bold 14px Arial;
+  height: 38px;
+}
+#ai[aria-pressed="true"] {
+  background: #6430ab;
+  border-color: #efc7ff;
+}
+#state:not(:empty) {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  top: calc(100% + 5px);
+  white-space: nowrap;
+  height: 28px;
+  font-size: 13px;
+}
+#dialogue {
+  overflow-wrap: anywhere;
+}
+@media (max-aspect-ratio: 6/5) {
+  #dialogue {
+    font-size: clamp(12px, 3.5vw, 17px);
+  }
+}
