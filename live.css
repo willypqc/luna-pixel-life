@@ -326,3 +326,21 @@ svg {
     padding: 0.5em 0.7em;
   }
 }
+
+body {
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus {
+  outline: none;
+}
+button:focus-visible {
+  outline: 2px solid #f3ceff;
+  outline-offset: 5px;
+}
+button[hidden] {
+  display: none;
+}
+::selection {
+  background: #7347a6;
+  color: white;
+}

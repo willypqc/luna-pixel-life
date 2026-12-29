@@ -1,16 +1,17 @@
 const button = document.querySelector("#sound");
 let ac,
   volume,
+  music,
   rain,
   thunder,
-  enabled = false,
+  enabled = true,
   mode = "rain",
   duck = 1;
 function mix() {
   if (!ac) return;
   volume.gain.setTargetAtTime(enabled ? 1 : 0, ac.currentTime, 0.045);
   rain.gain.setTargetAtTime(
-    ({ rain: 0.39, storm: 0.75 }[mode] || 0) * duck,
+    ({ rain: 0.32, storm: 0.52 }[mode] || 0) * duck,
     ac.currentTime,
     0.45,
   );
@@ -35,7 +36,7 @@ function play(data, out, loop = false) {
   source.start();
 }
 export function rumble() {
-  if (enabled && thunder) play(thunder, volume);
+  if (enabled && thunder) play(thunder, rain);
 }
 export function click(sent = false) {
   if (!enabled) return;
@@ -50,20 +51,41 @@ export function click(sent = false) {
   osc.start();
   osc.stop(now + 0.23);
 }
-button.onclick = async () => {
-  if (!ac) {
-    ac = new AudioContext();
-    volume = ac.createGain();
-    volume.connect(ac.destination);
-    rain = ac.createGain();
-    const pan = ac.createStereoPanner();
-    pan.pan.value = -0.23;
-    rain.connect(pan).connect(volume);
-    buffer("rain").then((data) => play(data, rain, true));
-    buffer("thunder").then((data) => (thunder = data));
-  }
-  ac.resume();
+function init() {
+  ac = new AudioContext();
+  volume = ac.createGain();
+  volume.connect(ac.destination);
+  music = ac.createGain();
+  music.connect(volume);
+  rain = ac.createGain();
+  const pan = ac.createStereoPanner();
+  pan.pan.value = -0.23;
+  rain.connect(pan).connect(volume);
+  mix();
+  buffer("moonlight")
+    .then((data) => play(data, music, true))
+    .catch(console.warn);
+  buffer("rain")
+    .then((data) => play(data, rain, true))
+    .catch(console.warn);
+  buffer("thunder")
+    .then((data) => (thunder = data))
+    .catch(console.warn);
+  const unlock = () => {
+    if (enabled && ac.state !== "running") ac.resume().catch(console.warn);
+  };
+  for (const event of ["pointerdown", "touchend", "keydown", "click"])
+    window.addEventListener(event, unlock, { passive: true });
+  unlock();
+}
+if (window.AudioContext) init();
+else {
+  enabled = false;
+  button.hidden = true;
+}
+button.onclick = () => {
   enabled = !enabled;
+  if (enabled) ac.resume();
   mix();
   button.title = enabled ? "Matikan suara" : "Aktifkan suara";
   button.setAttribute("aria-label", button.title);

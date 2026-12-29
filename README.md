@@ -7,7 +7,7 @@ The previous room is available at /classic.html.
 The full-screen scene runs locally. Chat is simulated with preset Indonesian
 replies, no server, shared messages, AI API or account required. Willy is the
 demo viewer. Use !rain, !storm, !snow, !clear or !help. Weather changes
-automatically every 3–6 minutes. Enable sound with the speaker button.
+automatically every 3–6 minutes. Music and ambience start automatically when permitted, or after the first interaction. Use the speaker to mute.
 The stage respects prefers-reduced-motion.
 
 Smoke test in landscape and portrait. Send all four commands, wait for the
