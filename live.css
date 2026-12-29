@@ -91,8 +91,8 @@ canvas {
 }
 #luna {
   left: 58%;
-  bottom: -3%;
-  height: 101%;
+  bottom: 1%;
+  height: 97%;
   transform: translateX(-50%);
 }
 #shade {

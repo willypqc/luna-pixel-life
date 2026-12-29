@@ -141,7 +141,7 @@ function face(t) {
   }
   mouth(t);
   ctx.restore();
-  if (laptop.naturalWidth) ctx.drawImage(laptop, 205, 968, 780, 286);
+  if (laptop.naturalWidth) ctx.drawImage(laptop, 291, 876, 616, 378);
 }
 
 function skyline() {
